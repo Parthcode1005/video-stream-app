@@ -1,0 +1,14 @@
+_tmpbackend/
+node_modules/
+.env
+backend/uploads/
+backend/thumbnails/
+backend/temp/
+backend/variants/
+dist/
+build/
+.DS_Store
+*.log
+npm-debug.log*
+.vscode/
+.idea/

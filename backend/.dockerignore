@@ -1,0 +1,11 @@
+node_modules
+npm-debug.log
+.env
+.env.*
+uploads
+thumbnails
+temp
+variants
+coverage
+*.test.js
+tests

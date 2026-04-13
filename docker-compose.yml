@@ -1,0 +1,97 @@
+# Full stack: MongoDB, Redis (queues + real-time bridge), API, worker, React (nginx on host port 5173)
+
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test:
+        ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    env_file:
+      - ./backend/.env
+    environment:
+      NODE_ENV: production
+      PORT: "5000"
+      MONGODB_URI: mongodb://mongo:27017/videostream
+      REDIS_URL: redis://redis:6379
+      CLIENT_URL: http://localhost:5173
+      PUBLIC_API_URL: http://localhost:5000/api
+      UPLOAD_DIR: /data/uploads
+      THUMBNAIL_DIR: /data/thumbnails
+      TEMP_DIR: /data/temp
+      VARIANTS_DIR: /data/variants
+    volumes:
+      - app_data:/data
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    command: ["node", "worker.js"]
+    env_file:
+      - ./backend/.env
+    environment:
+      NODE_ENV: production
+      MONGODB_URI: mongodb://mongo:27017/videostream
+      REDIS_URL: redis://redis:6379
+      UPLOAD_DIR: /data/uploads
+      THUMBNAIL_DIR: /data/thumbnails
+      TEMP_DIR: /data/temp
+      VARIANTS_DIR: /data/variants
+    volumes:
+      - app_data:/data
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: http://localhost:5000/api
+        VITE_SOCKET_URL: http://localhost:5000
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      - api
+
+volumes:
+  mongo_data:
+  redis_data:
+  app_data:
