@@ -7,7 +7,7 @@ A full-stack app for uploading videos, analyzing content sensitivity, reviewing 
 | Layer | Technologies |
 |--------|----------------|
 | **Backend** | Node.js 20, Express, Mongoose (MongoDB), Socket.io, JWT + bcrypt, BullMQ, ioredis |
-| **Processing** | fluent-ffmpeg, ffmpeg-static, **NSFW.js** + TensorFlow.js Node per frame, rage-bait metadata + thumbnail-style heuristics, optional 720p H.264 variant |
+| **Processing** | fluent-ffmpeg, ffmpeg-static, **NSFW.js** + TensorFlow.js (CPU, pure JS) per frame, rage-bait metadata + thumbnail-style heuristics, optional 720p H.264 variant |
 | **Frontend** | React 18, Vite, Tailwind CSS, Axios, Socket.io client |
 | **Containers** | Docker Compose: MongoDB 7, Redis 7, API, worker, nginx (production build of the SPA) |
 
@@ -29,7 +29,7 @@ Further detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/ASSUMPTIONS.
 Compose starts **MongoDB**, **Redis**, the **API**, the **BullMQ worker**, and the **React app** (nginx serving the Vite build on host port **5173**). API and Socket.io listen on **5000**.
 
 ```bash
-git clone https://github.com/<your-username>/video-stream-app.git
+git clone https://github.com/Parthcode1005/video-stream-app.git
 cd video-stream-app
 cp backend/.env.example backend/.env
 ```
@@ -64,7 +64,7 @@ Run in the background: `docker compose up --build -d`.
 ### 1. Clone
 
 ```bash
-git clone https://github.com/<your-username>/video-stream-app.git
+git clone https://github.com/Parthcode1005/video-stream-app.git
 cd video-stream-app
 ```
 
